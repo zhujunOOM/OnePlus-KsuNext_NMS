@@ -517,12 +517,12 @@ jobs:
           # plus the 6.12 rtmutex fix that has its own step. Empty on API failure.
           cve_counts=""; cve_all=""
           cve_ref="${{ inputs.patches_ref || 'main' }}"
-          cve_kmis=$(gh api "repos/Bouteillepleine/kernel_patches/contents/common/cve?ref=$cve_ref" --jq '.[] | select(.type == "dir") | .name' 2>/dev/null) || cve_kmis=""
+          cve_kmis=$(gh api "repos/zhujunOOM/kernel_patches/contents/common/cve?ref=$cve_ref" --jq '.[] | select(.type == "dir") | .name' 2>/dev/null) || cve_kmis=""
           for k in 5.10 5.15 6.1 6.6 6.12; do
             printf '%s\n' "$cve_kmis" | grep -qx "$k" || continue
-            ids=$(gh api "repos/Bouteillepleine/kernel_patches/contents/common/cve/$k?ref=$cve_ref" \
+            ids=$(gh api "repos/zhujunOOM/kernel_patches/contents/common/cve/$k?ref=$cve_ref" \
                   --jq '[.[].name | select(test("^[0-9]{4}-CVE-[0-9]+-[0-9]+(\\.v[0-9]+)?\\.patch$")) | capture("^[0-9]{4}-(?<c>CVE-[0-9]+-[0-9]+)").c] | unique | .[]' 2>/dev/null) || { cve_counts=""; cve_all=""; break; }
-            if [ "$k" = 6.12 ] && gh api "repos/Bouteillepleine/kernel_patches/contents/common/cve/cve-2026-43499-rtmutex-full.patch?ref=$cve_ref" >/dev/null 2>&1; then
+            if [ "$k" = 6.12 ] && gh api "repos/zhujunOOM/kernel_patches/contents/common/cve/cve-2026-43499-rtmutex-full.patch?ref=$cve_ref" >/dev/null 2>&1; then
               ids=$(printf '%s\nCVE-2026-43499\n' "$ids" | sort -u)
             fi
             n=$(printf '%s\n' "$ids" | grep -c . || true)
@@ -584,7 +584,7 @@ jobs:
         run: |
           set -uo pipefail
           echo "::group::Download ccache"
-          url="https://raw.githubusercontent.com/Bouteillepleine/kernel_patches/refs/heads/main/ccache/ccache-x86-64"
+          url="https://raw.githubusercontent.com/zhujunOOM/kernel_patches/refs/heads/main/ccache/ccache-x86-64"
           sha="a982760c65a46c54bbe57868fd869ae7ceeeea515a36f83d4dcce145727019c4"
           ok=0
           for attempt in 1 2 3 4 5 6; do
@@ -1226,7 +1226,7 @@ jobs:
           CVE_TMP=$(mktemp -d)
           : > "$CVE_TMP/table.md"
           if git clone -q --depth 1 --filter=blob:none --sparse -b "${RN_PATCHES_REF}" \
-               https://github.com/Bouteillepleine/kernel_patches.git "$CVE_TMP/kp" 2>/dev/null &&
+               https://github.com/zhujunOOM/kernel_patches.git "$CVE_TMP/kp" 2>/dev/null &&
              git -C "$CVE_TMP/kp" sparse-checkout set common/cve experimental >/dev/null 2>&1; then
             python3 .github/scripts/cve_table.py "$CVE_TMP/kp/common/cve" > "$CVE_TMP/table.md" || : > "$CVE_TMP/table.md"
           fi
